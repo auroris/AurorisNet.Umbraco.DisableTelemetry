@@ -33,10 +33,10 @@ Other outbound requests (webhooks, email, etc.) are untouched.
 When Umbraco ships a new major version:
 
 1. Update the .NET SDK in `global.json`, workflows, and `Directory.Build.props` if required.
-2. Add the first release to `UmbracoReleases` in `Directory.Build.props` and update `UmbracoMaximumVersion` and `UmbracoVersion`.
+2. Add the first release to `UmbracoReleases` in `Directory.Build.props` and update `UmbracoMaximumVersion` (the newest tested release, which numbers the package) and `UmbracoVersion`.
 3. Add a matching `<!-- umbraco-releases <major> -->` line and badge update in `README.md`.
 4. Run `pwsh tests/Test-UmbracoReleases.ps1 -Releases <version>` and `-Browser`.
 
 ## Releases
 
-Versions follow `<newest supported Umbraco release>.<count>` (for example `18.3.2.1` and `17.8.2.1`). See the shared [release guide](https://github.com/auroris/AurorisNet.Build/blob/main/docs/releasing.md).
+Versions follow `<newest tested Umbraco release>.<count>` (for example `18.3.2.1` and `17.8.2.1`). See the shared [release guide](https://github.com/auroris/AurorisNet.Build/blob/main/docs/releasing.md).

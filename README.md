@@ -21,6 +21,8 @@ On Umbraco 17.0.x, also set `Umbraco:CMS:Global:VersionCheckPeriod` to `0` to st
 - Umbraco 18: <!-- umbraco-releases 18 -->18.0.0 to 18.3.2<!-- /umbraco-releases --> (.NET 10)
 - Umbraco 17: <!-- umbraco-releases 17 -->17.0.0 to 17.8.2<!-- /umbraco-releases --> (.NET 10)
 
+The package also installs on later Umbraco releases, which have not been tested with it.
+
 ## Links
 
 - [Developing and releases](https://github.com/auroris/AurorisNet.Umbraco.DisableTelemetry/blob/main/docs/developing.md)

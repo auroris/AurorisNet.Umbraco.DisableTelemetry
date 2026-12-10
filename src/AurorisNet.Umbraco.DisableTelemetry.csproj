@@ -2,10 +2,11 @@
   <PropertyGroup>
     <PackageId>AurorisNet.Umbraco.DisableTelemetry</PackageId>
     <Title>Disable Telemetry</Title>
-    <!-- Local builds use count 0; the release workflow supplies the published count. -->
+    <!-- The newest tested Umbraco release, then the count: local builds use 0; the release workflow supplies the
+         published count. -->
     <Version>$(UmbracoMaximumVersion).0</Version>
     <Authors>Auroris</Authors>
-    <Description>Disables Umbraco's telemetry beacon, installer/upgrade reports, and dashboard news feed requests for Umbraco 17 and 18.</Description>
+    <Description>Disables Umbraco's telemetry beacon, installer/upgrade reports, and dashboard news feed requests for Umbraco $(UmbracoMinimumVersion) and later. Tested through Umbraco $(UmbracoMaximumVersion).</Description>
     <PackageTags>umbraco;umbraco-marketplace;telemetry;offline;backoffice</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
