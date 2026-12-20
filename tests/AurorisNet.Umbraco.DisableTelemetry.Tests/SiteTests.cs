@@ -8,7 +8,6 @@ using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Media;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.TemporaryFile;
-using Umbraco.Cms.Core.Scoping;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Services.OperationStatus;
 using Umbraco.Cms.Core.Telemetry;
@@ -21,12 +20,15 @@ namespace AurorisNet.Umbraco.DisableTelemetry.Tests;
 /// <summary>Verifies real composition, startup, reporting suppression, dashboard news and user/avatar operations.</summary>
 public sealed class SiteTests(ITestOutputHelper output)
 {
-    /// <summary>The package removes the scheduled beacon while the site's users and local avatars continue to work.</summary>
+    /// <summary>
+    /// The package removes the scheduled beacon and answers installer reports and news itself, while the site's users
+    /// and local avatars continue to work and nothing asks Gravatar for an avatar.
+    /// </summary>
     [Fact]
-    public async Task Site_starts_without_telemetry_and_manages_hundreds_of_users()
+    public async Task Site_starts_without_telemetry_and_users_and_local_avatars_keep_working()
     {
         await using var site = await TestSite.StartAsync(TestContext.Current.CancellationToken);
-        output.WriteLine("Site started; checking jobs and user population.");
+        output.WriteLine("Site started; checking jobs and users.");
         var jobs = site.Services.GetServices<IRecurringBackgroundJob>().ToArray();
         Assert.DoesNotContain(jobs, job => job is ReportSiteJob);
         Assert.Contains(jobs, job => job is TempFileCleanupJob);
@@ -39,19 +41,14 @@ public sealed class SiteTests(ITestOutputHelper output)
                 17, 0, 0, string.Empty, string.Empty, "Offline compatibility test", "Microsoft.Data.Sqlite"));
         var news = Assert.IsType<DisabledNewsDashboardService>(site.Services.GetRequiredService<INewsDashboardService>());
         Assert.Empty((await news.GetItemsAsync()).Items);
-        Assert.Empty((await news.GetItemsAsync()).Items);
 
         var users = site.Services.GetRequiredService<IUserService>();
-        // Seed the fixture in one transaction so background housekeeping cannot interleave 200 SQLite commits.
-        using (var scope = site.Services.GetRequiredService<ICoreScopeProvider>().CreateCoreScope())
-        {
-            for (var index = 0; index < 200; index++)
-                users.CreateUserWithIdentity($"offline-{index:D3}@example.test", $"offline-{index:D3}@example.test");
-            scope.Complete();
-        }
-        var all = users.GetAll(0, 250, out var total).ToArray();
-        output.WriteLine($"Created {total} users; checking avatar upload and downloads.");
-        Assert.Equal(201, total);
+        // One user beside the administrator is enough to show that an account without an avatar gets none. Earlier
+        // Umbraco versions asked Gravatar for one, a request the recorder would report below.
+        users.CreateUserWithIdentity("offline-user@example.test", "offline-user@example.test");
+        var all = users.GetAll(0, 10, out var total).ToArray();
+        output.WriteLine($"The site has {total} users; checking avatar upload and downloads.");
+        Assert.Equal(2, total);
         var cache = site.Services.GetRequiredService<AppCaches>().RuntimeCache;
         var media = site.Services.GetRequiredService<MediaFileManager>();
         var images = site.Services.GetRequiredService<IImageUrlGenerator>();

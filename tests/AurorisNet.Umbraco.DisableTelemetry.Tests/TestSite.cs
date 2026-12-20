@@ -57,7 +57,7 @@ internal sealed class TestSite(WebApplication app, string root, ExternalRequests
             // Update checks are a separate, opt-out feature in 17.0.x; keep this fixture offline.
             ["Umbraco:CMS:Global:VersionCheckPeriod"] = "0",
             ["Umbraco:CMS:WebRouting:ApplicationUrlDetection"] = "FirstRequest",
-            // Avoid unrelated concurrent SQLite writes while creating the test's user population.
+            // Avoid unrelated concurrent SQLite writes while the test creates a user and uploads an avatar.
             ["Umbraco:CMS:DistributedJobs:Delay"] = "01:00:00",
             ["Umbraco:CMS:Global:DatabaseServerMessenger:TimeBetweenSyncOperations"] = "01:00:00",
             ["Umbraco:CMS:Global:DatabaseServerRegistrar:WaitTimeBetweenCalls"] = "01:00:00",
