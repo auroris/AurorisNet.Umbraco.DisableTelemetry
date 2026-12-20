@@ -88,6 +88,10 @@ public sealed class SiteTests(ITestOutputHelper output)
         }
         // Prove that the recorder sees a directly constructed HttpClient, not only factory clients.
         Assert.Contains(site.Requests.Attempted, uri => uri.Authority == site.Address.Authority);
+        // A factory client is answered by the recorder itself, so a request through one never leaves the test.
+        using var factoryClient = site.Services.GetRequiredService<IHttpClientFactory>().CreateClient();
+        using var answered = await factoryClient.GetAsync(site.Address, TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, answered.StatusCode);
 
         if (Environment.GetEnvironmentVariable("DISABLE_TELEMETRY_BROWSER") == "1")
         {

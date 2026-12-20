@@ -72,6 +72,10 @@ internal sealed class TestSite(WebApplication app, string root, ExternalRequests
         // Use the real discovery path; never call this package's composer directly here.
         var umbraco = builder.CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers();
         Assert.Contains(builder.Services, descriptor => descriptor.ImplementationType == typeof(ReportSiteJob));
+        // The test's own composer ran after the package's, so for now its installer reporting and news service are the
+        // ones registered last. The package replaces them all the same when Build finishes the composition.
+        Assert.Equal(typeof(LateInstallationService), builder.Services.Last(descriptor => descriptor.ServiceType == typeof(IInstallationService)).ImplementationType);
+        Assert.Equal(typeof(LateNewsDashboardService), builder.Services.Last(descriptor => descriptor.ServiceType == typeof(INewsDashboardService)).ImplementationType);
         var otherJobs = builder.Services.Where(descriptor => descriptor.ServiceType == typeof(IRecurringBackgroundJob)
             && descriptor.ImplementationType != typeof(ReportSiteJob)).ToArray();
         umbraco.Build();
