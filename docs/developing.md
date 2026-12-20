@@ -1,6 +1,6 @@
 # Developing
 
-Requires the .NET 10 SDK (`global.json`) and PowerShell 7. On Windows, clone to a short path unless long paths are enabled (Playwright builds deep paths in the test matrix).
+Requires the .NET 10 SDK (`global.json`) and PowerShell 7. On Windows, clone to a short path unless long paths are enabled (the Playwright package, which only the optional browser check uses, nests deeply, and every build of the tests copies it).
 
 ```powershell
 dotnet build -c Release
@@ -27,6 +27,16 @@ dotnet pack src/AurorisNet.Umbraco.DisableTelemetry.csproj -c Release -o artifac
 - Replaces `INewsDashboardService` (returns an empty feed so only built-in links render).
 
 Other outbound requests (webhooks, email, etc.) are untouched.
+
+## What the tests check
+
+- Registration alone: the report job is removed and the two services are replaced, also when applied twice, and unrelated registrations stay as they were.
+- A real site on SQLite and Kestrel, composed through ordinary composer discovery: `ReportSiteJob` is gone and every other recurring job remains, a composer that runs after the package's cannot bring installer reporting or the news feed back, installer and upgrade reports complete locally, and the news feed is empty.
+- Users and avatars keep working offline: a user without an avatar gets no avatar URL, and an uploaded avatar is served by the site itself in its five sizes.
+- The test records every HTTP request the site's process starts and fails on one to Umbraco's telemetry, installer-report or news hosts, or to Gravatar.
+- With `-Browser` only: Chromium signs in to the backoffice, the news dashboard shows its built-in links on the first visit and after a reload, and the Users collection opens. External browser requests are blocked and held to the same rule.
+
+`dotnet test` and CI run without the browser check. The New Umbraco releases workflow runs each new release without it and then with it.
 
 ## Add an Umbraco major version
 

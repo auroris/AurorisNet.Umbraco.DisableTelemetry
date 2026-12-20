@@ -21,6 +21,8 @@ On Umbraco 17.0.x, also set `Umbraco:CMS:Global:VersionCheckPeriod` to `0` to st
 - Umbraco 18: <!-- umbraco-releases 18 -->18.0.0 to 18.4.0<!-- /umbraco-releases --> (.NET 10)
 - Umbraco 17: <!-- umbraco-releases 17 -->17.0.0 to 17.9.0<!-- /umbraco-releases --> (.NET 10)
 
+The tests start a site on each listed release and check that the telemetry job is gone, that installer reports and the news feed are answered locally, and that users and uploaded avatars work with no request to Gravatar.
+
 The package also installs on later Umbraco releases, which have not been tested with it.
 
 ## Links
